@@ -19,6 +19,7 @@ EXPECTED = {
     "EK-DEP-UPDATES": "pass",
     "EK-SUPPLIERS": "warn",
     "EK-INCIDENT-RUNBOOK": "warn",
+    "EK-CRYPTO": "warn",
 }
 
 

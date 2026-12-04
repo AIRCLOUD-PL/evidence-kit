@@ -13,6 +13,12 @@
 # Citations were checked against the primary texts on 2026-11-25:
 #   KSC art. 8 and art. 11 as worded by Dz.U. 2026 poz. 252 (art. 1 pkt 16 and 19),
 #   CRA art. 13, art. 14 and Annex I (EUR-Lex / Publications Office, EN and PL).
+# EK-CRYPTO (2026-12-04) follows the recommendation of the Government Plenipotentiary for
+#   Cybersecurity DC.WAC.5555.21.2026 of 3 Dec 2026 (art. 67a KSC): it states that the duty to
+#   use post-quantum cryptography follows indirectly from art. 8 ust. 1 pkt 1, pkt 2 lit. a, b,
+#   e, k, l and pkt 5 lit. a; point III.2 asks essential and important entities for an
+#   inventory and dependency map of cryptographic assets from 31 Dec 2027, point III.4-5 for
+#   hybrid deployment until and quantum-resistant cryptography after 30 Jun 2030.
 #
 # The mapping is INFORMATIVE: a control "supports" a provision; it never proves
 # that an organisation fulfils it. See `disclaimer`.
@@ -23,8 +29,8 @@
 # Field `status`: auto   = evaluated by the kit from machine-readable evidence,
 #                 manual = a human must attach the evidence listed in `evidence`.
 schema: evidence-kit/mapping/v1
-version: "0.1.0"
-updated: "2026-11-25"
+version: "0.2.0"
+updated: "2026-12-04"
 
 disclaimer:
   en: >-
@@ -56,6 +62,11 @@ sources:
       en: CERT Polska, Good practices for software security management (CRA guide), May 2026
       pl: CERT Polska, Dobre praktyki zarządzania bezpieczeństwem oprogramowania (poradnik CRA), maj 2026
     url: https://cert.pl/uploads/docs/CERT_Polska_Dobre_praktyki_zarzadzania_bezpieczenstwem_oprogramowania.pdf
+  pqc_pl:
+    title:
+      en: Government Plenipotentiary for Cybersecurity, recommendation "National post-quantum cryptography migration plan" (DC.WAC.5555.21.2026, 3 Dec 2026)
+      pl: Rekomendacja Pełnomocnika Rządu do Spraw Cyberbezpieczeństwa „Krajowy plan migracji do kryptografii postkwantowej” (DC.WAC.5555.21.2026, 3.12.2026)
+    url: https://www.gov.pl/web/cyfryzacja/krajowy-plan-migracji-do-kryptografii-postkwantowej
   osps:
     title:
       en: OpenSSF Open Source Project Security Baseline
@@ -427,6 +438,20 @@ controls:
     cra: [{id: CRA-14, relation: supporting}]
     osps: []
 
+  - id: EK-CRYPTO
+    status: auto
+    check: crypto_inventory
+    title:
+      en: Cryptographic inventory (quantum-vulnerable and post-quantum algorithms in code and configuration)
+      pl: Inwentaryzacja kryptograficzna (algorytmy podatne na komputer kwantowy i postkwantowe w kodzie i konfiguracji)
+    evidence: [repo-checks.json]
+    params:
+      # Recommendation DC.WAC.5555.21.2026, point III.5: quantum-resistant (incl. hybrid) after this date.
+      classical_only_until: "2030-06-30"
+    ksc: [{id: KSC-8.1.2k, relation: supporting}, {id: KSC-8.1.2m, relation: supporting}, {id: KSC-8.1.1, relation: supporting}, {id: KSC-8.1.5a, relation: supporting}]
+    cra: [{id: CRA-I.1.2e, relation: supporting}]
+    osps: []
+
   # ===================== manual =====================
   - id: M-RISK
     status: manual
@@ -456,8 +481,14 @@ controls:
       en: Cryptography and encryption policy
       pl: Polityka kryptografii i szyfrowania
     evidence:
-      en: Crypto policy (algorithms, key management), TLS and at-rest encryption configuration.
-      pl: Polityka kryptograficzna (algorytmy, zarządzanie kluczami), konfiguracja TLS i szyfrowania danych.
+      en: >-
+        Crypto policy (algorithms, key management); what EK-CRYPTO cannot see: TLS, SSH and VPN endpoints,
+        certificates, KMS/HSM and at-rest encryption; a post-quantum migration plan with a dependency map
+        (Polish PQC recommendation DC.WAC.5555.21.2026: inventory from 31 Dec 2027, hybrid until 30 Jun 2030).
+      pl: >-
+        Polityka kryptograficzna (algorytmy, zarządzanie kluczami); to, czego EK-CRYPTO nie widzi: punkty TLS,
+        SSH i VPN, certyfikaty, KMS/HSM i szyfrowanie danych w spoczynku; plan migracji postkwantowej z mapą
+        zależności (rekomendacja DC.WAC.5555.21.2026: inwentaryzacja od 31.12.2027, hybryda do 30.06.2030).
     ksc: [KSC-8.1.2k]
     cra: [CRA-I.1.2e]
 
