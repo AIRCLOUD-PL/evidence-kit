@@ -73,11 +73,11 @@ def test_owner_is_aircloud_pl():  # V014
 
 def test_examples_use_sha_placeholder():  # V001, V016
     ex = (ROOT / "examples/evidence-caller.yml").read_text()
-    assert "evidence.yml@<FULL_COMMIT_SHA_OF_v0.1.0>" in ex
-    assert "kit-ref: <FULL_COMMIT_SHA_OF_v0.1.0>" in ex
-    assert "gh api repos/AIRCLOUD-PL/evidence-kit/commits/v0.1.0 --jq .sha" in ex
+    assert "evidence.yml@<FULL_COMMIT_SHA_OF_v0.2.0>" in ex
+    assert "kit-ref: <FULL_COMMIT_SHA_OF_v0.2.0>" in ex
+    assert "gh api repos/AIRCLOUD-PL/evidence-kit/commits/v0.2.0 --jq .sha" in ex
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "evidence.yml@v0.1.0" not in readme and "kit-ref: v0.1.0" not in readme
+    assert "evidence.yml@v0.2.0" not in readme and "kit-ref: v0.2.0" not in readme
 
 
 def test_self_check_uses_local_workflow():  # V015

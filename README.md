@@ -39,8 +39,8 @@ a scan result and a protected branch show what you actually do, on every commit.
 1. Get the full commit SHA of the release (tags are mutable and are rejected):
 
    ```sh
-   gh api repos/AIRCLOUD-PL/evidence-kit/commits/v0.1.0 --jq .sha
-   # or: git ls-remote https://github.com/AIRCLOUD-PL/evidence-kit 'refs/tags/v0.1.0^{}'
+   gh api repos/AIRCLOUD-PL/evidence-kit/commits/v0.2.0 --jq .sha
+   # or: git ls-remote https://github.com/AIRCLOUD-PL/evidence-kit 'refs/tags/v0.2.0^{}'
    ```
 
 2. Add `.github/workflows/evidence.yml` to your repository and put that SHA in both places
@@ -58,12 +58,12 @@ a scan result and a protected branch show what you actually do, on every commit.
      contents: read
    jobs:
      evidence:
-       uses: AIRCLOUD-PL/evidence-kit/.github/workflows/evidence.yml@<FULL_COMMIT_SHA_OF_v0.1.0> # v0.1.0
+       uses: AIRCLOUD-PL/evidence-kit/.github/workflows/evidence.yml@<FULL_COMMIT_SHA_OF_v0.2.0> # v0.2.0
        permissions:
          contents: read
          actions: read
        with:
-         kit-ref: <FULL_COMMIT_SHA_OF_v0.1.0> # the same SHA as in `uses:`
+         kit-ref: <FULL_COMMIT_SHA_OF_v0.2.0> # the same SHA as in `uses:`
    ```
 
 3. Push. Open the run: the job summary shows the report; the **evidence** artifact holds all files.
@@ -328,7 +328,7 @@ Wynik to jeden artefakt z raportem po polsku i angielsku.
 - **30.06.2030**: koniec okresu hybrydowego, potem wyłącznie mechanizmy odporne kwantowo (pkt 4-5).
 
 ### Szybki start (5 minut)
-1. Pobierz pełny SHA commita wydania: `gh api repos/AIRCLOUD-PL/evidence-kit/commits/v0.1.0 --jq .sha` (tagi są zmienne i workflow je odrzuca).
+1. Pobierz pełny SHA commita wydania: `gh api repos/AIRCLOUD-PL/evidence-kit/commits/v0.2.0 --jq .sha` (tagi są zmienne i workflow je odrzuca).
 2. Dodaj plik `.github/workflows/evidence.yml` z sekcji [Quick start](#quick-start) i wpisz ten SHA w `uses:` oraz `kit-ref:`.
 3. Wypchnij zmianę. Raport jest w podsumowaniu zadania (ustaw `lang: pl,en`, żeby był po polsku), a pliki w artefakcie **evidence**.
 4. Skopiuj brakujące [szablony](templates/) (SECURITY.md, polityka CVD, security.txt, procedura zgłaszania incydentów, rejestr dostawców) i uruchom ponownie.
