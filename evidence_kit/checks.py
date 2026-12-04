@@ -546,6 +546,86 @@ def check_branch_protection(ev: Evidence, control: dict[str, Any]) -> dict[str, 
     )
 
 
+# --------------------------------------------------------------------------- crypto inventory
+
+
+def _algos(items: list[dict[str, Any]], lang: str) -> str:
+    if lang == "en":
+        return ", ".join(f"{a['id']} ({a['lines']} line(s), {a['files']} file(s))" for a in items)
+    return ", ".join(f"{a['id']} (linie: {a['lines']}, pliki: {a['files']})" for a in items)
+
+
+def check_crypto_inventory(ev: Evidence, control: dict[str, Any]) -> dict[str, Any]:
+    if m := _repo_required(ev):
+        return m
+    repo = ev.get("repo") or {}
+    inv = repo.get("crypto")
+    if not isinstance(inv, dict) or not isinstance(inv.get("algorithms"), list):
+        return result(
+            "not-run",
+            "No cryptographic inventory in repo-checks.json (collector older than v0.2.0?).",
+            "Brak inwentaryzacji kryptograficznej w repo-checks.json (kolektor starszy niż v0.2.0?).",
+        )
+    params = control.get("params") or {}
+    until = str(params.get("classical_only_until", "2030-06-30"))
+    algos = [a for a in inv["algorithms"] if isinstance(a, dict) and a.get("lines")]
+    vuln = [a for a in algos if a.get("category") == "quantum-vulnerable"]
+    res = [a for a in algos if a.get("category") == "quantum-resistant"]
+    ignored = [str(p) for p in inv.get("ignored_files") or []]
+    scanned = int(inv.get("scanned_files") or 0)
+    collected = str(repo.get("collected_at") or "")[:10]
+    data = {
+        "scanned_files": scanned,
+        "skipped_large": int(inv.get("skipped_large") or 0),
+        "truncated": bool(inv.get("truncated")),
+        "ignored_files": ignored,
+        "algorithms": algos,
+        "quantum_vulnerable": [a["id"] for a in vuln],
+        "quantum_resistant": [a["id"] for a in res],
+        "classical_only_until": until,
+    }
+    if scanned == 0 and not ignored:
+        return result(
+            "unknown",
+            "No code or configuration files to scan. Inventory TLS, SSH, KMS and certificates manually (M-CRYPTO).",
+            "Brak plików kodu i konfiguracji do sprawdzenia. TLS, SSH, KMS i certyfikaty zinwentaryzuj ręcznie "
+            "(M-CRYPTO).",
+            **data,
+        )
+    pqc_en = f" Post-quantum or hybrid: {_algos(res, 'en')}." if res else ""
+    pqc_pl = f" Postkwantowe lub hybrydowe: {_algos(res, 'pl')}." if res else ""
+    if not vuln:
+        outcome = "pass"
+        en = f"No quantum-vulnerable asymmetric algorithm named in code or configuration ({scanned} files).{pqc_en}"
+        pl = (
+            "Brak algorytmów asymetrycznych podatnych na komputer kwantowy w kodzie i konfiguracji "
+            f"(pliki: {scanned}).{pqc_pl}"
+        )
+    else:
+        outcome = "fail" if collected and collected > until and not res else "warn"
+        en = (
+            f"Quantum-vulnerable: {_algos(vuln, 'en')}."
+            + (pqc_en or " No post-quantum or hybrid algorithm found.")
+            + f" Polish PQC plan (DC.WAC.5555.21.2026): inventory and dependency map from 2027-12-31, "
+            f"classical-only cryptography until {until}."
+        )
+        pl = (
+            f"Podatne na komputer kwantowy: {_algos(vuln, 'pl')}."
+            + (pqc_pl or " Brak algorytmów postkwantowych lub hybrydowych.")
+            + f" Krajowy plan PQC (DC.WAC.5555.21.2026): inwentaryzacja i mapa zależności od 31.12.2027, "
+            f"sama kryptografia klasyczna najpóźniej do {until}."
+        )
+    if data["truncated"]:
+        outcome = _at_least_warn(outcome)
+        en += f" Scan stopped at the file limit ({scanned}); the inventory is incomplete."
+        pl += f" Skan przerwany na limicie plików ({scanned}); inwentaryzacja jest niepełna."
+    if ignored:
+        outcome = _at_least_warn(outcome)
+        en += f" Excluded by the evidence-kit:crypto-ignore-file marker: {', '.join(ignored)} (review the list)."
+        pl += f" Wyłączone znacznikiem evidence-kit:crypto-ignore-file: {', '.join(ignored)} (sprawdź listę)."
+    return result(outcome, en, pl, **data)
+
+
 def _presence(key: str, en_name: str, pl_name: str, missing_outcome: str = "fail"):
     def _check(ev: Evidence, control: dict[str, Any]) -> dict[str, Any]:
         if m := _repo_required(ev):
@@ -586,4 +666,5 @@ EVALUATORS: dict[str, Callable[[Evidence, dict[str, Any]], dict[str, Any]]] = {
     "incident_runbook": _presence(
         "incident_runbook", "Incident reporting runbook", "Procedura zgłaszania incydentów", "warn"
     ),
+    "crypto_inventory": check_crypto_inventory,
 }

@@ -27,6 +27,9 @@ Polska wersja: [Po polsku](#po-polsku).
 | 11 Sep 2026 | CRA reporting of actively exploited vulnerabilities and severe incidents (Art. 14) applies | CRA Art. 71(2) |
 | 3 Apr 2027 | Entities that met the criteria on 3 Apr 2026 must implement the chapter 3 duties (incl. art. 8 and 11) | art. 33 ust. 1 of the amending act |
 | 11 Dec 2027 | CRA applies in full, incl. Annex I essential requirements | CRA Art. 71(2) |
+| 31 Dec 2027 | Cryptographic inventory, dependency map and quantum risk analysis (national PQC migration plan, pkt 2) | Recommendation DC.WAC.5555.21.2026 (art. 67a KSC) |
+| 31 Mar 2028 | Newly acquired ICT uses mechanisms from the ministry's register of quantum-resistant mechanisms | same, pkt 3 |
+| 30 Jun 2030 | End of the hybrid period: after this date quantum-resistant mechanisms only | same, pkt 4-5 |
 
 Auditors and customers will ask for evidence. A PDF policy says what you intend to do; an SBOM,
 a scan result and a protected branch show what you actually do, on every commit.
@@ -148,7 +151,8 @@ For one commit, with stored artifacts and hashes:
 - that a vulnerability reporting channel, a CVD policy and a valid `security.txt` exist;
 - that code ownership is defined and the default branch is protected (when the API allows reading it);
 - that dependency updates are automated and a supplier register and an incident runbook exist;
-- how the repository scores on OpenSSF Scorecard (code review, pinned dependencies, token permissions and more).
+- how the repository scores on OpenSSF Scorecard (code review, pinned dependencies, token permissions and more);
+- which quantum-vulnerable and which post-quantum or hybrid asymmetric algorithms are named in code and configuration (EK-CRYPTO).
 
 Run it on a schedule and the artifacts become a time series: evidence that the process runs,
 not only that it was set up once.
@@ -156,7 +160,8 @@ not only that it was set up once.
 ## What it does not prove
 
 - an information security management system (SZBI) or its effectiveness;
-- risk assessment, business continuity and backups, cryptography policy, physical security;
+- risk assessment, business continuity and backups, cryptography policy and a complete cryptographic
+  inventory (certificates, HSM/KMS, VPN, vendor appliances, runtime TLS), physical security;
 - staff training, including the annual training of the entity's manager (KSC art. 8e);
 - the content quality of your policies and supplier assessments (only their presence is checked);
 - incident handling in practice, or notifications sent to CSIRT / ENISA;
@@ -183,6 +188,7 @@ references are to the act as amended; CRA references are to Articles 13-14 and A
 | EK-DEP-UPDATES | Dependabot / Renovate | files | 8.1.5 b | Annex I II(2) |
 | EK-SUPPLIERS | Supplier register | files | 8.1.2 e; 8.2 | 13(5) |
 | EK-INCIDENT-RUNBOOK | Incident and vulnerability reporting runbook | files | 8.1.4; 11.1 pkt 4-4c | 14 |
+| EK-CRYPTO | Cryptographic inventory: quantum-vulnerable vs post-quantum / hybrid algorithms in code and config | built-in scanner | 8.1.1; 8.1.2 k, m; 8.1.5 a | Annex I I(2)(e) |
 | M-RISK, M-BCP, M-CRYPTO, M-ACCESS, M-PEOPLE, M-MONITORING, M-ASSETS, M-UPDATES, M-SECURE-DESIGN, M-AUDIT | Manual: what a human must attach | - | 8.1.1, 8.1.2 a, c, d, f, g, i, k, l, m; 8e; 15.1 | 13(2), 13(8); Annex I I(1), I(2)(b), (c), (e), (h), (j), (l); II(4), (7), (8) |
 
 Notation: `8.1.2 e` = art. 8 ust. 1 pkt 2 lit. e; `Annex I II(1)` = Annex I, Part II, point (1).
@@ -196,6 +202,21 @@ poz. 252; the later amendments Dz.U. 2026 poz. 815, 1003 and 1206 do not change 
 Outcomes: `pass`, `warn`, `fail`, `unknown` (not verifiable, e.g. no API access), `not-run`
 (no tool output; never counted as pass), `manual`. Each control also lists related
 [OpenSSF OSPS Baseline](https://baseline.openssf.org) requirements where they exist.
+
+### Cryptographic inventory (EK-CRYPTO)
+
+The collector walks source code and configuration (not docs, tests, lock files, binaries, files
+over 1 MB or symlinks) and counts lines that name an asymmetric algorithm family: RSA, elliptic
+curves, Curve25519/448, Diffie-Hellman and DSA are *quantum-vulnerable*; ML-KEM (incl. hybrids
+such as X25519MLKEM768), ML-DSA, SLH-DSA, FN-DSA, sntrup761 and liboqs are *post-quantum / hybrid*.
+The report shows each family with line and file counts and up to three `file:line` locations; the
+matched text is never stored. Outcomes: `pass` when nothing vulnerable is named, `warn` while
+vulnerable algorithms remain before 30 Jun 2030, `fail` after that date when no post-quantum
+mechanism is present at all (parameter `classical_only_until`). A file can opt out with the marker
+`evidence-kit:crypto-ignore-file` in its first 4 KB; every such file is listed and the control is at
+least `warn`, so an opt-out is never a silent pass. This is a starting point for the inventory the
+national PQC migration plan asks for, not the inventory itself: certificates, HSM/KMS, VPN, vendor
+appliances and runtime TLS settings are covered by the manual control M-CRYPTO.
 
 ## Example report
 
@@ -302,6 +323,9 @@ Wynik to jeden artefakt z raportem po polsku i angielsku.
 - **11.09.2026**: CRA, obowiązek zgłaszania aktywnie wykorzystywanych podatności i poważnych incydentów (art. 14).
 - **3.04.2027**: podmioty, które spełniały przesłanki 3.04.2026, wdrażają obowiązki z rozdziału 3 ustawy, w tym art. 8 i 11 (art. 33 ust. 1 ustawy nowelizującej).
 - **11.12.2027**: CRA stosuje się w całości, w tym zasadnicze wymagania z załącznika I.
+- **31.12.2027**: inwentaryzacja kryptografii, mapa zależności i analiza ryzyka kwantowego (Krajowy plan migracji do kryptografii postkwantowej, rekomendacja DC.WAC.5555.21.2026, pkt 2).
+- **31.03.2028**: nowo nabywane systemy ICT korzystają z mechanizmów z rejestru ministra (pkt 3).
+- **30.06.2030**: koniec okresu hybrydowego, potem wyłącznie mechanizmy odporne kwantowo (pkt 4-5).
 
 ### Szybki start (5 minut)
 1. Pobierz pełny SHA commita wydania: `gh api repos/AIRCLOUD-PL/evidence-kit/commits/v0.1.0 --jq .sha` (tagi są zmienne i workflow je odrzuca).
@@ -322,12 +346,16 @@ oprogramowanie (SBOM) i jakie znane podatności ich dotyczą (z decyzjami VEX); 
 zawiera wykrywalnych sekretów; że istnieje kanał zgłaszania podatności, polityka CVD i ważny
 `security.txt`; że są określeni właściciele kodu, a gałąź domyślna jest chroniona; że
 aktualizacje zależności są zautomatyzowane, a w repozytorium jest rejestr dostawców i procedura
-zgłaszania incydentów; jak repozytorium wypada w OpenSSF Scorecard. Uruchamiany cyklicznie daje
+zgłaszania incydentów; jak repozytorium wypada w OpenSSF Scorecard; które algorytmy asymetryczne
+podatne na komputer kwantowy i które postkwantowe (lub hybrydowe) są nazwane w kodzie i konfiguracji
+(kontrola EK-CRYPTO, punkt wyjścia do inwentaryzacji z krajowego planu PQC; plik można wyłączyć
+znacznikiem `evidence-kit:crypto-ignore-file`, ale zawsze trafia on do raportu). Uruchamiany cyklicznie daje
 serię dowodów, że proces działa, a nie tylko że kiedyś go ustawiono.
 
 ### Czego nie dowodzi
 Istnienia i skuteczności SZBI; szacowania ryzyka, ciągłości działania i kopii zapasowych,
-polityki kryptograficznej, bezpieczeństwa fizycznego; szkoleń personelu i corocznego szkolenia
+polityki kryptograficznej i pełnej inwentaryzacji kryptografii (certyfikaty, HSM/KMS, VPN,
+urządzenia dostawców), bezpieczeństwa fizycznego; szkoleń personelu i corocznego szkolenia
 kierownika (art. 8e); jakości treści polityk i ocen dostawców (sprawdzana jest tylko obecność);
 faktycznej obsługi incydentów i zgłoszeń do CSIRT lub ENISA; oceny zgodności, dokumentacji
 technicznej i oznakowania CE według CRA; audytu ustawowego (art. 15). Te obszary każdy raport

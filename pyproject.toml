@@ -1,6 +1,6 @@
 [project]
 name = "evidence-kit"
-version = "0.1.0"
+version = "0.2.0"
 description = "Supply-chain security evidence (SBOM, vulnerabilities, secrets, Scorecard) mapped to KSC (NIS2 PL) and the EU Cyber Resilience Act."
 readme = "README.md"
 license = "Apache-2.0"

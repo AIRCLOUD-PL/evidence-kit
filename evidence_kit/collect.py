@@ -1,9 +1,9 @@
 """Repository hygiene collector.
 
-Looks for security policy files in a checked-out repository and, when a token is
-available, reads branch protection / rulesets from the GitHub REST API. Writes a
-single JSON document (``repo-checks.json``) that the report generator evaluates.
-Standard library only.
+Looks for security policy files in a checked-out repository, builds a cryptographic
+inventory (``crypto.py``) and, when a token is available, reads branch protection /
+rulesets from the GitHub REST API. Writes a single JSON document (``repo-checks.json``)
+that the report generator evaluates. Standard library only.
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from evidence_kit import __version__
+from evidence_kit import __version__, crypto
 
 # Directories where policy documents are conventionally kept.
 DOC_DIRS = (".", ".github", "docs", "doc", "compliance", "security", "policies")
@@ -264,6 +264,7 @@ def collect(root: Path, env: dict[str, str] | None = None) -> dict[str, Any]:
             "incident_runbook": {"paths": runbooks},
         },
         "scan_config": {key: _existing(root, names) for key, names in SCAN_CONFIG.items()},
+        "crypto": crypto.inventory(root, SKIP_DIRS),
         "meta": {
             "kit_version": __version__,
             "repository": env.get("GITHUB_REPOSITORY", ""),

@@ -50,6 +50,54 @@
     "gitleaks_config": [],
     "gitleaks_ignore": []
   },
+  "crypto": {
+    "schema": "evidence-kit/crypto-inventory/v1",
+    "scanned_files": 42,
+    "skipped_large": 0,
+    "truncated": false,
+    "ignored_files": [],
+    "limits": {
+      "max_files": 10000,
+      "max_bytes": 1000000,
+      "max_locations": 10
+    },
+    "algorithms": [
+      {
+        "id": "RSA",
+        "family": "RSA",
+        "category": "quantum-vulnerable",
+        "lines": 3,
+        "files": 2,
+        "locations": [
+          {
+            "file": "app/auth/jwt.py",
+            "line": 12
+          },
+          {
+            "file": "deploy/sshd_config",
+            "line": 4
+          },
+          {
+            "file": "app/auth/jwt.py",
+            "line": 40
+          }
+        ]
+      },
+      {
+        "id": "ML-KEM",
+        "family": "ML-KEM (FIPS 203, Kyber), incl. hybrids",
+        "category": "quantum-resistant",
+        "lines": 1,
+        "files": 1,
+        "locations": [
+          {
+            "file": "deploy/traefik.yml",
+            "line": 7
+          }
+        ]
+      }
+    ]
+  },
   "meta": {
     "kit_version": "0.1.0",
     "repository": "example/demo-app",

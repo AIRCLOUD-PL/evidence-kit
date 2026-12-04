@@ -78,6 +78,16 @@ T = {
         "suppressed_secrets": "Findings of the default rules suppressed by the repository configuration:",
         "col_kind": "Suppressed by",
         "col_status": "Status / justification",
+        "col_algo": "Algorithm",
+        "col_category": "Category",
+        "col_lines": "Lines",
+        "col_files": "Files",
+        "col_where": "Examples (file:line)",
+        "cat": {"quantum-vulnerable": "quantum-vulnerable", "quantum-resistant": "post-quantum / hybrid"},
+        "crypto_note": (
+            "Names found in code and configuration only. TLS endpoints, SSH servers, VPNs, KMS/HSM and "
+            "certificates outside the repository belong to M-CRYPTO."
+        ),
     },
     "pl": {
         "title": "Raport dowodów bezpieczeństwa łańcucha dostaw oprogramowania",
@@ -132,6 +142,16 @@ T = {
         "suppressed_secrets": "Wyniki reguł domyślnych wyłączone przez konfigurację repozytorium:",
         "col_kind": "Wyłączone przez",
         "col_status": "Status / uzasadnienie",
+        "col_algo": "Algorytm",
+        "col_category": "Kategoria",
+        "col_lines": "Linie",
+        "col_files": "Pliki",
+        "col_where": "Przykłady (plik:linia)",
+        "cat": {"quantum-vulnerable": "podatny na komputer kwantowy", "quantum-resistant": "postkwantowy / hybrydowy"},
+        "crypto_note": (
+            "Tylko nazwy znalezione w kodzie i konfiguracji. Punkty TLS, serwery SSH, VPN, KMS/HSM i certyfikaty "
+            "poza repozytorium należą do M-CRYPTO."
+        ),
     },
 }
 
@@ -333,7 +353,7 @@ def render(doc: dict[str, Any], mapping: dict[str, Any], lang: str) -> str:
     return "\n".join(L)
 
 
-def _detail_tables(c: dict[str, Any], t: dict[str, str]) -> list[str]:
+def _detail_tables(c: dict[str, Any], t: dict[str, Any]) -> list[str]:
     d = c.get("data") or {}
     L: list[str] = []
     if c["id"] == "EK-VULN" and "by_severity" in d:
@@ -383,6 +403,19 @@ def _detail_tables(c: dict[str, Any], t: dict[str, str]) -> list[str]:
             L.append("|---|---|---|---|")
             for loc in rows:
                 L.append(f"| {_esc(loc['rule'])} | `{_esc(loc['file'])}` | {loc['line']} | `{loc['commit']}` |")
+            L.append("")
+    elif c["id"] == "EK-CRYPTO" and "algorithms" in d:
+        L.append(t["crypto_note"])
+        L.append("")
+        if d["algorithms"]:
+            L.append(
+                f"| {t['col_algo']} | {t['col_category']} | {t['col_lines']} | {t['col_files']} | {t['col_where']} |"
+            )
+            L.append("|---|---|---|---|---|")
+            for a in d["algorithms"]:
+                where = ", ".join(f"`{_esc(x['file'])}:{x['line']}`" for x in (a.get("locations") or [])[:3])
+                cat = t["cat"].get(a.get("category"), a.get("category", "?"))
+                L.append(f"| {_esc(a['id'])} | {cat} | {a['lines']} | {a['files']} | {where or '-'} |")
             L.append("")
     return L
 
